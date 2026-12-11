@@ -1,0 +1,34 @@
+{
+    "threshold": 4.201502174139023,
+    "precision": 0.8686868686868687,
+    "recall": 0.34700739744451914,
+    "f1_score": 0.49591542527630944,
+    "roc_auc": 0.7348997277047218,
+    "false_positive_rate": 0.04446978335233751,
+    "confusion_matrix": {
+        "tn": 1676,
+        "fp": 78,
+        "fn": 971,
+        "tp": 516
+    },
+    "per_attack": {
+        "Covert GPS Drift": {
+            "total_samples": 629,
+            "detected_samples": 29,
+            "detection_rate": 0.046104928457869634,
+            "latency_seconds": 30.0
+        },
+        "Overt GPS Jump": {
+            "total_samples": 430,
+            "detected_samples": 59,
+            "detection_rate": 0.1372093023255814,
+            "latency_seconds": 0.0
+        },
+        "MAVLink Velocity Hijack": {
+            "total_samples": 428,
+            "detected_samples": 428,
+            "detection_rate": 1.0,
+            "latency_seconds": 0.0
+        }
+    }
+}

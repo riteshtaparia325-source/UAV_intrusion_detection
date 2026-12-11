@@ -1,0 +1,7 @@
+{
+    "mean_val_error": 0.5429432392120361,
+    "std_val_error": 1.3938969373703003,
+    "threshold_3sigma": 4.724634051322937,
+    "threshold_percentile_99_5": 10.346393585205078,
+    "recommended_threshold": 4.724634051322937
+}

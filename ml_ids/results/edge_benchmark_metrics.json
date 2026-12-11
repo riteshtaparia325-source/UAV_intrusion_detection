@@ -1,0 +1,12 @@
+{
+    "model_size_kb": 38.365234375,
+    "mean_latency_ms": 0.25028796700644307,
+    "median_latency_ms": 0.23487550060963258,
+    "p95_latency_ms": 0.3649620507530926,
+    "p99_latency_ms": 0.3939865398388065,
+    "min_latency_ms": 0.20436900013010018,
+    "max_latency_ms": 0.4755989994009724,
+    "throughput_fps": 3995.397828990546,
+    "real_time_duty_cycle_percent": 0.5005759340128861,
+    "peak_memory_mb": 0.033316612243652344
+}
