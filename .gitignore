@@ -1,0 +1,25 @@
+# Python virtual environments
+ml_env/
+venv/
+.venv/
+
+# ROS 2 colcon workspace artifacts
+build/
+install/
+log/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Generated ML intermediate tensor (~11 MB)
+ml_ids/processed_data.pt
+
+# Editor / OS files
+.DS_Store
+*.swp
+.vscode/
+.idea/
