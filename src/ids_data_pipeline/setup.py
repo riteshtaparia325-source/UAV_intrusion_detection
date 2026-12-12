@@ -22,11 +22,12 @@ setup(
             'pytest',
         ],
     },
-        entry_points={
+                entry_points={
         'console_scripts': [
             'data_logger = ids_data_pipeline.data_logger:main',
             'attack_injector = ids_data_pipeline.attack_injector:main',
             'live_ids_detector = ids_data_pipeline.live_ids_detector:main',
+            'mitigation_node = ids_data_pipeline.mitigation_node:main',
         ],
     },
 )

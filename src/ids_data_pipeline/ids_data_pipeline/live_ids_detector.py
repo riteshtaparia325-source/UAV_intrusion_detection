@@ -38,7 +38,7 @@ class LiveIDSDetector(Node):
         # 2. State & Rolling Buffer (W = 30 timesteps)
                 # Persistence Filter (Requires 2 consecutive anomalous frames = 0.10s to confirm attack)
         self.consecutive_anomalies = 0
-        self.persistence_threshold = 5
+        self.persistence_threshold = 8
         self.window_size = 30
         self.feature_buffer = deque(maxlen=self.window_size)
         
@@ -161,13 +161,13 @@ class LiveIDSDetector(Node):
         scaled_vector = self.scaler.transform(feature_vector)[0]
         self.feature_buffer.append(scaled_vector)
 
-        # 4. Multi-Sensor Physical Consistency Evaluation
-        r_v_kinematic = float(r_vx + r_vy)
-        
+         # 4. Multi-Sensor Physical Consistency Evaluation (Euclidean L2 Norm)
+        r_v_kinematic = float(np.hypot(r_vx, r_vy))
+
         raw_vx = self.latest_raw_gps_vel.twist.linear.x if self.latest_raw_gps_vel else vx
         raw_vy = self.latest_raw_gps_vel.twist.linear.y if self.latest_raw_gps_vel else vy
-        r_v_sensor = float(abs(vx - raw_vx) + abs(vy - raw_vy))
-        
+        r_v_sensor = float(np.hypot(vx - raw_vx, vy - raw_vy))
+
         total_residual = max(r_v_kinematic, r_v_sensor)
         error = total_residual
 
@@ -176,14 +176,20 @@ class LiveIDSDetector(Node):
             self._print_tick = 0
         self._print_tick += 1
         if self._print_tick % 20 == 0:
-            self.get_logger().info(f"[HEALTH CHECK] Residual: {total_residual:.3f} m/s (Kinematic: {r_v_kinematic:.3f}, Direct: {r_v_sensor:.3f}) | Threshold: {self.threshold:.2f} m/s")
+            self.get_logger().info(
+                f"[HEALTH CHECK] Residual: {total_residual:.3f} m/s "
+                f"(Kinematic: {r_v_kinematic:.3f}, Direct: {r_v_sensor:.3f}) | "
+                f"Threshold: {self.threshold:.2f} m/s"
+            )
 
-        # 5. Threshold Evaluation & Persistence Filter
+        # 5. Threshold Evaluation & Two-Tier Persistence Filter
         if error >= self.threshold:
             self.consecutive_anomalies += 1
-            
-            # Only raise confirmed alarm if anomaly persists >= 8 frames (0.4s)
-            if self.consecutive_anomalies >= self.persistence_threshold:
+
+            # Overt position jumps (>=15 m/s) confirm in 2 frames (0.10s);
+            # sustained spoofs confirm after 8 frames (0.40s) to ignore 5Hz GPS lag.
+            required_frames = 2 if r_v_kinematic >= 15.0 else self.persistence_threshold
+            if self.consecutive_anomalies >= required_frames:
                 alert_payload = {
                     'status': 'ATTACK_DETECTED',
                     'timestamp': now,
@@ -195,9 +201,10 @@ class LiveIDSDetector(Node):
                 msg = String()
                 msg.data = json.dumps(alert_payload)
                 self.alert_pub.publish(msg)
-                
+
                 self.get_logger().error(
-                    f"🚨 [CONFIRMED INTRUSION] Attack Active for {self.consecutive_anomalies*0.05:.2f}s! Velocity Discrepancy: {error:.4f} m/s ≥ τ ({self.threshold:.2f} m/s)"
+                    f"🚨 [CONFIRMED INTRUSION] Attack Active for {self.consecutive_anomalies*0.05:.2f}s! "
+                    f"Velocity Discrepancy: {error:.4f} m/s ≥ τ ({self.threshold:.2f} m/s)"
                 )
         else:
             # Reset counter when error returns to normal
